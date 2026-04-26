@@ -22,6 +22,8 @@ public class BookingService {
     private final RoomRepository roomRepository;
     private final CurrencyService currencyService;
 
+
+    //Constructor injection av repositories och service
     public BookingService(BookingRepository bookingRepository,
                           CustomerRepository customerRepository,
                           RoomRepository roomRepository,
@@ -31,9 +33,21 @@ public class BookingService {
         this.roomRepository = roomRepository;
         this.currencyService = currencyService;
     }
-
+    //Hämtar alla bokningar som tillhör en kund
     public List<Booking> getBookingsByCustomerId(Long customerId) {
         return bookingRepository.findByCustomerId(customerId);
+    }
+    public Booking getBookingById(Long bookingId) {
+        return bookingRepository.findById(bookingId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Booking not found with id " + bookingId));
+    }
+
+    //Tar bort en bokning efter id
+    public void deleteBooking(Long bookingId) {
+        Booking booking = getBookingById(bookingId);
+        bookingRepository.delete(booking);
     }
 
     public Booking createBooking(Booking booking) {
@@ -41,9 +55,10 @@ public class BookingService {
             throw new ResourceNotFoundException("Customer not found with id " + booking.getCustomerId());
         }
 
-        Room room = roomRepository.findById(booking.getRoomId())
+        Room room = roomRepository.findById(booking.getRoomId()) // Hämtar rummet som gäller
                 .orElseThrow(() -> new ResourceNotFoundException("Room not found with id " + booking.getRoomId()));
 
+        // Kontrollerar att antal gäster inte överstiger rummets kapacitet
         if (booking.getNumberOfGuests() > room.getMaxGuests()) {
             throw new IllegalArgumentException("Number of guests exceeds room capacity");
         }
@@ -58,6 +73,7 @@ public class BookingService {
         return saved;
     }
 
+    // Uppdaterar vissa fält på en befintlig bokning
     public Booking updateBooking(Long bookingId, Booking patchData) {
         Booking existing = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new ResourceNotFoundException("Booking not found with id " + bookingId));
@@ -76,5 +92,8 @@ public class BookingService {
 
     private double calculateBookingPrice(Room room, int guests) {
         return 2000 + (guests * 50.0) + (room.getMaxGuests() * 2.0);
+    }
+    public List<Booking> getAllBookings() {
+        return bookingRepository.findAll();
     }
 }

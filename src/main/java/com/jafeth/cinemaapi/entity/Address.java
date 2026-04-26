@@ -19,7 +19,7 @@ public class Address {
     @Column(nullable = false)
     private String city;
 
-    @ManyToOne
+    @ManyToOne  //Många adresser kan kopplas till en kund
     @JoinColumn(name = "customer_id", nullable = false)
     @JsonIgnore
     private Customer customer;

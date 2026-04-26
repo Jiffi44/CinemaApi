@@ -18,12 +18,13 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    @Bean
+    @Bean //Hämtar användare från databasen vid inloggning
     public UserDetailsService userDetailsService(AppUserRepository appUserRepository) {
         return username -> {
             AppUser appUser = appUserRepository.findByUsername(username)
                     .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
 
+            //Skapar Spring Security användare med username password och roll
             return new User(
                     appUser.getUsername(),
                     appUser.getPassword(),
@@ -32,19 +33,21 @@ public class SecurityConfig {
         };
     }
 
+    //Bcrypt krypterat
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    @Bean
+    @Bean // Bestämmer vilka endpoints olika roller får använd
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.disable())
+                .csrf(csrf -> csrf.disable()) //CSRF stängs av eftersom APIet används via Postman/REST
                 .authorizeHttpRequests(auth -> auth
 
-                        .requestMatchers("/actuator/**").permitAll()
+                        .requestMatchers("/actuator/**").permitAll() // Actuator tillåts för dashboard
 
+                        //Endpoints för user och admin
                         .requestMatchers(HttpMethod.GET, "/api/v1/movies").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/movies/*").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/screenings").hasAnyRole("USER", "ADMIN")
@@ -54,6 +57,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/bookings").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/bookings/*").hasAnyRole("USER", "ADMIN")
 
+                        //endpoints för bara admin
                         .requestMatchers(HttpMethod.GET, "/api/v1/customers").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/customers").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/customers/*").hasRole("ADMIN")
@@ -72,7 +76,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/screenings").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/screenings/*").hasRole("ADMIN")
 
-                        .anyRequest().authenticated()
+                        .anyRequest().authenticated() //Alla andra requests kräver inloggning
                 )
                 .httpBasic(Customizer.withDefaults());
 

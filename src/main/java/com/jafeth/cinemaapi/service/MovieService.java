@@ -15,6 +15,7 @@ public class MovieService {
     private static final Logger logger = LoggerFactory.getLogger(MovieService.class);
     private final MovieRepository movieRepository;
 
+    //Constructor injection av repository
     public MovieService(MovieRepository movieRepository) {
         this.movieRepository = movieRepository;
     }
@@ -28,15 +29,30 @@ public class MovieService {
                 .orElseThrow(() -> new ResourceNotFoundException("Movie not found with id " + movieId));
     }
 
+    // Skapar ny film
     public Movie createMovie(Movie movie) {
         Movie saved = movieRepository.save(movie);
         logger.info("admin created movie {}", saved.getTitle());
         return saved;
     }
 
+    // Tar bort film
     public void deleteMovie(Long movieId) {
         Movie movie = getMovieById(movieId);
         movieRepository.delete(movie);
         logger.info("admin deleted movie {}", movie.getTitle());
+    }
+
+    // Uppdaterar filmens information
+    public Movie updateMovie(Long movieId, Movie updatedMovie) {
+
+        Movie existing = getMovieById(movieId);
+
+        existing.setTitle(updatedMovie.getTitle());
+        existing.setGenre(updatedMovie.getGenre());
+        existing.setLength(updatedMovie.getLength());
+        existing.setAgeLimit(updatedMovie.getAgeLimit());
+
+        return movieRepository.save(existing);
     }
 }

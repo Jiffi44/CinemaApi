@@ -40,4 +40,10 @@ public class RoomController {
                                            @RequestBody Room room) {
         return ResponseEntity.ok(roomService.updateRoom(roomId, room));
     }
+    // tar bort salong
+    @DeleteMapping("/{roomId}")
+    public ResponseEntity<Void> deleteRoom(@PathVariable Long roomId) {
+        roomService.deleteRoom(roomId);
+        return ResponseEntity.noContent().build();
+    }
 }

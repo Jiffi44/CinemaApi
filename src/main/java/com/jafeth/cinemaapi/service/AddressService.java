@@ -17,22 +17,24 @@ public class AddressService {
     private final AddressRepository addressRepository;
     private final CustomerRepository customerRepository;
 
+    // Constructor injection av repositories
     public AddressService(AddressRepository addressRepository, CustomerRepository customerRepository) {
         this.addressRepository = addressRepository;
         this.customerRepository = customerRepository;
     }
-
+    // Lägger till adress kopplad till en kund
     public Address addAddress(Long customerId, Address address) {
-        Customer customer = customerRepository.findById(customerId)
+        Customer customer = customerRepository.findById(customerId) // hämtar kunden och kastar exception
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id " + customerId));
 
-        address.setCustomer(customer);
+        address.setCustomer(customer);//Kopplar adressen till kunden
 
-        Address saved = addressRepository.save(address);
-        logger.info("admin added address {} to customer {}", saved.getId(), customerId);
+        Address saved = addressRepository.save(address);//kopplar adressen till kunden
+        logger.info("admin added address {} to customer {}", saved.getId(), customerId);//loggas
         return saved;
     }
 
+    // Tar bort en adress från en kund
     public void deleteAddress(Long customerId, Long addressId) {
         if (!customerRepository.existsById(customerId)) {
             throw new ResourceNotFoundException("Customer not found with id " + customerId);
@@ -41,6 +43,7 @@ public class AddressService {
         Address address = addressRepository.findById(addressId)
                 .orElseThrow(() -> new ResourceNotFoundException("Address not found with id " + addressId));
 
+        // Säkerställer att adressen tillhör rätt kund
         if (address.getCustomer() == null || !address.getCustomer().getId().equals(customerId)) {
             throw new IllegalArgumentException("Address does not belong to customer");
         }

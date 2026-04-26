@@ -15,6 +15,7 @@ public class RoomService {
     private static final Logger logger = LoggerFactory.getLogger(RoomService.class);
     private final RoomRepository roomRepository;
 
+    // Constructor injection av repository
     public RoomService(RoomRepository roomRepository) {
         this.roomRepository = roomRepository;
     }
@@ -28,12 +29,14 @@ public class RoomService {
                 .orElseThrow(() -> new ResourceNotFoundException("Room not found with id " + roomId));
     }
 
+    // Skapar nytt rum
     public Room createRoom(Room room) {
         Room saved = roomRepository.save(room);
         logger.info("admin created room {}", saved.getName());
         return saved;
     }
 
+    // Uppdaterar ett befintligt rum
     public Room updateRoom(Long roomId, Room updatedRoom) {
         Room existing = getRoomById(roomId);
         existing.setName(updatedRoom.getName());
@@ -43,5 +46,10 @@ public class RoomService {
         Room saved = roomRepository.save(existing);
         logger.info("admin updated room {}", saved.getId());
         return saved;
+    }
+    // Tar bort rum
+    public void deleteRoom(Long roomId) {
+        Room room = getRoomById(roomId);
+        roomRepository.delete(room);
     }
 }

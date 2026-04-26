@@ -22,6 +22,7 @@ public class ScreeningService {
     private final MovieRepository movieRepository;
     private final RoomRepository roomRepository;
 
+    // Constructor injection
     public ScreeningService(ScreeningRepository screeningRepository,
                             MovieRepository movieRepository,
                             RoomRepository roomRepository) {
@@ -50,6 +51,7 @@ public class ScreeningService {
         return screeningRepository.findAll();
     }
 
+    // Skapar ny filmvisning
     public Screening createScreening(Screening screening) {
         if (!movieRepository.existsById(screening.getMovieId())) {
             throw new ResourceNotFoundException("Movie not found with id " + screening.getMovieId());
@@ -63,11 +65,32 @@ public class ScreeningService {
         return saved;
     }
 
+    // Tar bort visning
     public void deleteScreening(Long screeningId) {
         Screening screening = screeningRepository.findById(screeningId)
                 .orElseThrow(() -> new ResourceNotFoundException("Screening not found with id " + screeningId));
 
         screeningRepository.delete(screening);
         logger.info("admin deleted screening {}", screeningId);
+    }
+    public Screening getScreeningById(Long screeningId) {
+        return screeningRepository.findById(screeningId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Screening not found"));
+    }
+
+    // Uppdaterar en visning
+    public Screening updateScreening(Long screeningId,
+                                     Screening updated) {
+
+        Screening existing = getScreeningById(screeningId);
+
+        existing.setMovieId(updated.getMovieId());
+        existing.setRoomId(updated.getRoomId());
+        existing.setScreeningDateTime(updated.getScreeningDateTime());
+        existing.setTicketPriceSek(updated.getTicketPriceSek());
+
+        return screeningRepository.save(existing);
     }
 }

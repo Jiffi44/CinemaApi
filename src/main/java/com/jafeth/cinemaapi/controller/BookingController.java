@@ -37,4 +37,18 @@ public class BookingController {
     public ResponseEntity<List<Booking>> getBookingsByCustomerId(@RequestParam Long customerId) {
         return ResponseEntity.ok(bookingService.getBookingsByCustomerId(customerId));
     }
+    // lista alla bokningar
+    @GetMapping("/all")
+    public List<Booking> getAllBookings() {
+        return bookingService.getAllBookings();
+    }
+    @GetMapping("/{bookingId}")
+    public Booking getBookingById(@PathVariable Long bookingId) {
+        return bookingService.getBookingById(bookingId);
+    }
+    @DeleteMapping("/{bookingId}")
+    public ResponseEntity<Void> deleteBooking(@PathVariable Long bookingId) {
+        bookingService.deleteBooking(bookingId);
+        return ResponseEntity.noContent().build();
+    }
 }

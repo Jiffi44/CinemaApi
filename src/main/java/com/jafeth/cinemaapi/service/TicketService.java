@@ -21,6 +21,7 @@ public class TicketService {
     private final CustomerRepository customerRepository;
     private final ScreeningRepository screeningRepository;
 
+    // constructror injection
     public TicketService(TicketRepository ticketRepository,
                          CustomerRepository customerRepository,
                          ScreeningRepository screeningRepository) {
@@ -36,6 +37,7 @@ public class TicketService {
         return ticketRepository.findByCustomerId(customerId);
     }
 
+    //skapa ticket
     public Ticket createTicket(Ticket ticket) {
         if (!customerRepository.existsById(ticket.getCustomerId())) {
             throw new ResourceNotFoundException("Customer not found with id " + ticket.getCustomerId());
@@ -48,5 +50,16 @@ public class TicketService {
         Ticket saved = ticketRepository.save(ticket);
         logger.info("user/admin created ticket {}", saved.getId());
         return saved;
+    }
+
+    public Ticket getTicketById(Long ticketId) {
+        return ticketRepository.findById(ticketId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Ticket not found"));
+    }
+    //radera ticket
+    public void deleteTicket(Long ticketId) {
+        Ticket ticket = getTicketById(ticketId);
+        ticketRepository.delete(ticket);
     }
 }

@@ -40,4 +40,12 @@ public class MovieController {
         movieService.deleteMovie(movieId);
         return ResponseEntity.noContent().build();
     }
+    //uppdatera
+    @PutMapping("/{movieId}")
+    public ResponseEntity<Movie> updateMovie(@PathVariable Long movieId,
+                                             @RequestBody Movie movie) {
+        return ResponseEntity.ok(
+                movieService.updateMovie(movieId, movie)
+        );
+    }
 }
